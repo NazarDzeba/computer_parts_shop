@@ -1,0 +1,73 @@
+<% content_for :title, "Управління користувачами" %>
+
+<div class="admin-users-page">
+  <div class="page-header">
+    <h1>Управління користувачами</h1>
+  </div>
+
+  <div class="filters-toolbar">
+    <%= form_with url: admin_users_path, method: :get, local: true, class: "filters-form-inline" do |f| %>
+      <%= f.text_field :search, 
+          placeholder: "Пошук за ім'ям або email...", 
+          value: params[:search],
+          class: "search-input" %>
+      
+      <%= f.select :role, 
+          options_for_select([["Всі ролі", ""]] + User.roles.keys.map { |r| [r.humanize, r] }, params[:role]),
+          {}, 
+          class: "filter-select" %>
+      
+      <%= f.submit "Застосувати", class: "btn btn-secondary" %>
+      <% if params[:search].present? || params[:role].present? %>
+        <%= link_to "Скинути", admin_users_path, class: "btn-reset" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @users.any? %>
+    <div class="data-table">
+      <table>
+        <thead>
+          <tr>
+            <th>"Ім'я"</th>
+            <th>Email</th>
+            <th>Телефон</th>
+            <th>Роль</th>
+            <th>Замовлень</th>
+            <th>Дата реєстрації</th>
+            <th>Дії</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td>
+                <%= link_to user.full_name, admin_user_path(user), class: "user-link" %>
+              </td>
+              <td><%= user.email %></td>
+              <td><%= user.phone_number || "—" %></td>
+              <td>
+                <span class="role-badge role-<%= user.role %>">
+                  <%= user.role.humanize %>
+                </span>
+              </td>
+              <td><%= user.orders.count %></td>
+              <td><%= l(user.created_at, format: :short) %></td>
+              <td class="actions-cell">
+                <%= link_to "👁️", admin_user_path(user), class: "btn-icon", title: "Переглянути" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-wrapper">
+      <%= paginate @users %>
+    </div>
+  <% else %>
+    <div class="no-data">
+      <p>Користувачі не знайдені</p>
+    </div>
+  <% end %>
+</div>

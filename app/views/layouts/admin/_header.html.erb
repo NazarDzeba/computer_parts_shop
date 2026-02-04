@@ -1,0 +1,11 @@
+<header class="admin-header">
+  <div class="admin-header-content">
+    <h1>Адміністративна панель</h1>
+    
+    <div class="admin-user-info">
+      <span>Вітаємо, <%= current_user.full_name %></span>
+      <%= link_to "Повернутися на сайт", root_path, class: "btn-return" %>
+      <%= button_to "Вийти", logout_path, method: :delete, class: "btn-logout" %>
+    </div>
+  </div>
+</header>

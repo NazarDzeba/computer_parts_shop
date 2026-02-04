@@ -1,0 +1,122 @@
+<% content_for :title, "Профіль користувача" %>
+
+<div class="profile-page">
+  <div class="container">
+    <h1>Мій профіль</h1>
+
+    <div class="profile-content">
+      <div class="profile-sidebar">
+        <div class="profile-card">
+          <div class="profile-avatar">
+            <span class="avatar-icon">👤</span>
+          </div>
+          <h2><%= @user.full_name %></h2>
+          <p class="user-email"><%= @user.email %></p>
+          
+          <nav class="profile-nav">
+            <%= link_to user_path(@user), class: "profile-nav-link active" do %>
+              <span>ℹ️</span> Особиста інформація
+            <% end %>
+            <%= link_to orders_path, class: "profile-nav-link" do %>
+              <span>📦</span> Мої замовлення
+            <% end %>
+          </nav>
+        </div>
+      </div>
+
+      <div class="profile-main">
+        <div class="info-section">
+          <div class="section-header">
+            <h3>Особиста інформація</h3>
+            <%= link_to "Редагувати", edit_user_path(@user), class: "btn btn-secondary" %>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">"Прізвище та ім'я:"</span>
+              <span class="info-value"><%= @user.full_name %></span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Email:</span>
+              <span class="info-value"><%= @user.email %></span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Номер телефону:</span>
+              <span class="info-value">
+                <%= @user.phone_number.presence || "Не вказано" %>
+              </span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label">Дата реєстрації:</span>
+              <span class="info-value"><%= l(@user.created_at, format: :long) %></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-section">
+          <h3>Статистика</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value"><%= @user.orders.count %></div>
+              <div class="stat-label">Всього замовлень</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-value">
+                <%= number_to_currency(@user.orders.sum(:grand_total), unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+              </div>
+              <div class="stat-label">Загальна сума покупок</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-value"><%= @user.reviews.count %></div>
+              <div class="stat-label">Залишено відгуків</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-value"><%= @user.cart_items.sum(:quantity) %></div>
+              <div class="stat-label">Товарів в кошику</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recent-orders-section">
+          <div class="section-header">
+            <h3>Останні замовлення</h3>
+            <%= link_to "Всі замовлення →", orders_path, class: "link-more" %>
+          </div>
+
+          <% recent_orders = @user.orders.recent.limit(3) %>
+          <% if recent_orders.any? %>
+            <div class="orders-preview-list">
+              <% recent_orders.each do |order| %>
+                <div class="order-preview-item">
+                  <div class="order-preview-info">
+                    <strong><%= order.order_number %></strong>
+                    <span class="order-date"><%= l(order.created_at, format: :short) %></span>
+                  </div>
+                  <div class="order-preview-status">
+                    <span class="status-badge status-<%= order.status %>">
+                      <%= t("order_status.#{order.status}") %>
+                    </span>
+                  </div>
+                  <div class="order-preview-amount">
+                    <%= number_to_currency(order.grand_total, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+                  </div>
+                  <div class="order-preview-action">
+                    <%= link_to "Детальніше", order_path(order), class: "btn btn-sm btn-secondary" %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="no-data">У вас ще немає замовлень</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

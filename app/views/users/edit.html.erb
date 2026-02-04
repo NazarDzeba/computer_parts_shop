@@ -1,0 +1,70 @@
+<% content_for :title, "Редагування профілю" %>
+
+<div class="profile-edit-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>Редагування профілю</h1>
+      <%= link_to "← Повернутися до профілю", user_path(@user), class: "btn-back" %>
+    </div>
+
+    <div class="edit-content">
+      <div class="edit-card">
+        <%= form_with model: @user, url: user_path(@user), method: :patch, local: true, class: "edit-form" do |f| %>
+          <% if @user.errors.any? %>
+            <div class="form-errors">
+              <h3><%= pluralize(@user.errors.count, "помилка", "помилки", "помилок") %>:</h3>
+              <ul>
+                <% @user.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="form-section">
+            <h3>Основна інформація</h3>
+
+            <div class="form-group">
+              <%= f.label :full_name, "Прізвище та ім'я" %>
+              <%= f.text_field :full_name, class: "form-control", required: true %>
+            </div>
+
+            <div class="form-group">
+              <%= f.label :phone_number, "Номер телефону" %>
+              <%= f.telephone_field :phone_number, 
+                  class: "form-control", 
+                  placeholder: "+380 XX XXX XX XX" %>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Зміна паролю</h3>
+            <p class="section-note">Залиште поля порожніми, якщо не хочете змінювати пароль</p>
+
+            <div class="form-group">
+              <%= f.label :password, "Новий пароль" %>
+              <%= f.password_field :password, 
+                  class: "form-control", 
+                  placeholder: "Мінімум 8 символів" %>
+              <small class="form-text">
+                Пароль повинен містити: мінімум 8 символів, велику і малу літери, цифру
+              </small>
+            </div>
+
+            <div class="form-group">
+              <%= f.label :password_confirmation, "Підтвердження нового паролю" %>
+              <%= f.password_field :password_confirmation, 
+                  class: "form-control", 
+                  placeholder: "Повторіть новий пароль" %>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <%= f.submit "Зберегти зміни", class: "btn btn-primary btn-large" %>
+            <%= link_to "Скасувати", user_path(@user), class: "btn btn-secondary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

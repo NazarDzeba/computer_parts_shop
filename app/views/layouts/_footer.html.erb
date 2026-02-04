@@ -1,0 +1,37 @@
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Про компанію</h3>
+        <p>"Інтернет-магазин комп'ютерних комплектуючих. Якісні товари за доступними цінами."</p>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Контакти</h3>
+        <p>Email: info@computershop.ua</p>
+        <p>Телефон: +380 (50) 123-45-67</p>
+        <p>Адреса: м. Івано-Франківськ, вул. Незалежності, 1</p>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Інформація</h3>
+        <%= link_to "Політика конфіденційності", "#" %>
+        <%= link_to "Умови доставки", "#" %>
+        <%= link_to "Гарантія та повернення", "#" %>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Соціальні мережі</h3>
+        <div class="social-links">
+          <%= link_to "Facebook", "#", target: "_blank" %>
+          <%= link_to "Instagram", "#", target: "_blank" %>
+          <%= link_to "Telegram", "#", target: "_blank" %>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; <%= Time.current.year %> ComputerShop. Всі права захищені.</p>
+    </div>
+  </div>
+</footer>

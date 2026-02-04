@@ -1,0 +1,42 @@
+<div class="error-page">
+  <div class="container">
+    <div class="error-content">
+      <h1>500</h1>
+      <h2>Внутрішня помилка сервера</h2>
+      <p>Вибачте, щось пішло не так. Наша команда вже працює над вирішенням проблеми.</p>
+      <%= link_to "Повернутися на головну", root_path, class: "btn btn-primary btn-large" %>
+    </div>
+  </div>
+</div>
+
+<style>
+.error-page {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-content {
+  text-align: center;
+  padding: 40px;
+}
+
+.error-content h1 {
+  font-size: 120px;
+  font-weight: 700;
+  color: #dc3545;
+  margin-bottom: 20px;
+}
+
+.error-content h2 {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+.error-content p {
+  font-size: 18px;
+  color: #6c757d;
+  margin-bottom: 30px;
+}
+</style>

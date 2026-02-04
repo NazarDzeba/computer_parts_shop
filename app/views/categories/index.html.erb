@@ -1,0 +1,45 @@
+<% content_for :title, "Категорії товарів" %>
+
+<div class="categories-page">
+  <div class="container">
+    <h1>Всі категорії товарів</h1>
+
+    <div class="categories-layout">
+      <% @categories.each do |category| %>
+        <div class="category-section">
+          <div class="category-header">
+            <%= link_to category_path(category), class: "category-title-link" do %>
+              <h2><%= category.name %></h2>
+            <% end %>
+            <% if category.description.present? %>
+              <p class="category-description"><%= category.description %></p>
+            <% end %>
+          </div>
+
+          <% if category.subcategories.any? %>
+            <div class="subcategories-grid">
+              <% category.subcategories.each do |subcategory| %>
+                <div class="subcategory-card">
+                  <%= link_to category_path(subcategory), class: "subcategory-link" do %>
+                    <div class="subcategory-icon">📁</div>
+                    <h3><%= subcategory.name %></h3>
+                    <p class="products-count">
+                      <%= subcategory.products.available.count %> 
+                      <%= subcategory.products.available.count == 1 ? 'товар' : (subcategory.products.available.count < 5 ? 'товари' : 'товарів') %>
+                    </p>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="category-products-preview">
+              <%= link_to "Переглянути товари (#{category.products.available.count})", 
+                  category_path(category), 
+                  class: "btn btn-primary" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

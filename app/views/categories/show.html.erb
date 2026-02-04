@@ -1,0 +1,63 @@
+<% content_for :title, @category.name %>
+
+<div class="category-show-page">
+  <div class="container">
+    <div class="breadcrumbs">
+      <%= link_to "Головна", root_path %>
+      <span class="separator">›</span>
+      <%= link_to "Категорії", categories_path %>
+      <% if @category.parent %>
+        <span class="separator">›</span>
+        <%= link_to @category.parent.name, category_path(@category.parent) %>
+      <% end %>
+      <span class="separator">›</span>
+      <span class="current"><%= @category.name %></span>
+    </div>
+
+    <div class="category-header">
+      <h1><%= @category.name %></h1>
+      <% if @category.description.present? %>
+        <p class="category-description"><%= @category.description %></p>
+      <% end %>
+    </div>
+
+    <% if @category.subcategories.any? %>
+      <div class="subcategories-section">
+        <h2>Підкатегорії</h2>
+        <div class="subcategories-grid">
+          <% @category.subcategories.each do |subcategory| %>
+            <div class="subcategory-card">
+              <%= link_to category_path(subcategory), class: "subcategory-link" do %>
+                <div class="subcategory-icon">📁</div>
+                <h3><%= subcategory.name %></h3>
+                <p class="products-count">
+                  <%= subcategory.products.available.count %> 
+                  <%= ukrainian_pluralize(subcategory.products.available.count, 'товар', 'товари', 'товарів') %>
+                </p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="category-products-section">
+      <h2>Товари в категорії</h2>
+      
+      <% if @products.any? %>
+        <div class="products-grid">
+          <%= render partial: 'products/product_card', collection: @products, as: :product %>
+        </div>
+
+        <div class="pagination-wrapper">
+          <%= paginate @products %>
+        </div>
+      <% else %>
+        <div class="no-products">
+          <p>В цій категорії поки що немає товарів</p>
+          <%= link_to "Переглянути всі категорії", categories_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

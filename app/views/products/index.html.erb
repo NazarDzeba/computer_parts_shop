@@ -1,0 +1,136 @@
+<% content_for :title, "Каталог товарів" %>
+
+<div class="products-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>
+        <% if @current_category %>
+          <%= @current_category.name %>
+        <% elsif params[:query].present? %>
+          Результати пошуку: "<%= params[:query] %>"
+        <% else %>
+          Каталог товарів
+        <% end %>
+      </h1>
+      
+      <% if @current_category&.parent %>
+        <div class="breadcrumbs">
+          <%= link_to "Головна", root_path %>
+          <span class="separator">›</span>
+          <%= link_to "Каталог", products_path %>
+          <span class="separator">›</span>
+          <%= link_to @current_category.parent.name, category_path(@current_category.parent) if @current_category.parent %>
+          <span class="separator">›</span>
+          <span class="current"><%= @current_category.name %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="products-content">
+      <aside class="filters-sidebar">
+        <div class="filters-header">
+          <h3>Фільтри</h3>
+          <% if params[:category_id].present? || params[:manufacturer].present? || params[:min_price].present? %>
+            <%= link_to "Скинути фільтри", products_path, class: "btn-reset-filters" %>
+          <% end %>
+        </div>
+
+        <%= form_with url: products_path, method: :get, local: true, class: "filters-form" do |f| %>
+          <div class="filter-group">
+            <h4>Категорія</h4>
+            <div class="filter-options">
+              <% @categories.each do |category| %>
+                <label class="filter-checkbox">
+                  <%= radio_button_tag 'category_id', category.id, params[:category_id].to_i == category.id %>
+                  <%= category.name %>
+                  <span class="count">(<%= category.products.available.count %>)</span>
+                </label>
+                
+                <% if category.subcategories.any? %>
+                  <div class="subcategory-list">
+                    <% category.subcategories.each do |subcategory| %>
+                      <label class="filter-checkbox subcategory">
+                        <%= radio_button_tag 'category_id', subcategory.id, params[:category_id].to_i == subcategory.id %>
+                        <%= subcategory.name %>
+                        <span class="count">(<%= subcategory.products.available.count %>)</span>
+                      </label>
+                    <% end %>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4>Ціна (грн)</h4>
+            <div class="price-inputs">
+              <%= f.number_field :min_price, placeholder: "Від", class: "price-input", value: params[:min_price] %>
+              <span class="separator">—</span>
+              <%= f.number_field :max_price, placeholder: "До", class: "price-input", value: params[:max_price] %>
+            </div>
+          </div>
+
+          <% if @manufacturers.any? %>
+            <div class="filter-group">
+              <h4>Виробник</h4>
+              <div class="filter-options">
+                <% @manufacturers.each do |manufacturer| %>
+                  <label class="filter-checkbox">
+                    <%= check_box_tag 'manufacturer', manufacturer, params[:manufacturer] == manufacturer %>
+                    <%= manufacturer %>
+                  </label>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+
+          <%= f.submit "Застосувати фільтри", class: "btn btn-primary btn-block" %>
+        <% end %>
+      </aside>
+
+      <div class="products-main">
+        <div class="products-toolbar">
+          <div class="products-count">
+            Знайдено товарів: <%= @products.total_count %>
+          </div>
+
+          <div class="sort-dropdown">
+            <%= form_with url: products_path, method: :get, local: true do |f| %>
+              <%= hidden_field_tag :category_id, params[:category_id] %>
+              <%= hidden_field_tag :manufacturer, params[:manufacturer] %>
+              <%= hidden_field_tag :min_price, params[:min_price] %>
+              <%= hidden_field_tag :max_price, params[:max_price] %>
+              <%= hidden_field_tag :query, params[:query] %>
+              
+              <%= f.select :sort, 
+                  options_for_select([
+                    ['За замовчуванням', ''],
+                    ['Спочатку дешевші', 'price_asc'],
+                    ['Спочатку дорожчі', 'price_desc'],
+                    ['За назвою', 'name'],
+                    ['Нові надходження', 'newest']
+                  ], params[:sort]),
+                  {},
+                  { class: 'sort-select', onchange: 'this.form.submit()' } %>
+            <% end %>
+          </div>
+        </div>
+
+        <% if @products.any? %>
+          <div class="products-grid">
+            <%= render partial: 'products/product_card', collection: @products, as: :product %>
+          </div>
+
+          <div class="pagination-wrapper">
+            <%= paginate @products %>
+          </div>
+        <% else %>
+          <div class="no-products">
+            <p>На жаль, товарів не знайдено. Спробуйте змінити параметри пошуку або фільтри.</p>
+            <%= link_to "Переглянути весь каталог", products_path, class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

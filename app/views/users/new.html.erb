@@ -1,0 +1,112 @@
+<% content_for :title, "Реєстрація" %>
+
+<div class="auth-page">
+  <div class="container">
+    <div class="auth-container">
+      <div class="auth-card">
+        <h1>Реєстрація</h1>
+        <p class="auth-subtitle">Створіть обліковий запис для здійснення покупок</p>
+
+        <%= form_with model: @user, url: signup_path, local: true, class: "auth-form" do |f| %>
+          <% if @user.errors.any? %>
+            <div class="form-errors">
+              <h3><%= pluralize(@user.errors.count, "помилка", "помилки", "помилок") %> при реєстрації:</h3>
+              <ul>
+                <% @user.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="form-group">
+            <%= f.label :full_name, "Прізвище та ім'я" %>
+            <%= f.text_field :full_name, 
+                class: "form-control", 
+                placeholder: "Іванов Іван",
+                required: true,
+                autofocus: true %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :email, "Email" %>
+            <%= f.email_field :email, 
+                class: "form-control", 
+                placeholder: "example@email.com",
+                required: true %>
+            <small class="form-text">Використовуватиметься для входу в систему</small>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :phone_number, "Номер телефону" %>
+            <%= f.telephone_field :phone_number, 
+                class: "form-control", 
+                placeholder: "+380 XX XXX XX XX" %>
+            <small class="form-text">Необов'язково, але корисно для швидкого зв'язку</small>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :password, "Пароль" %>
+            <%= f.password_field :password, 
+                class: "form-control", 
+                placeholder: "Мінімум 8 символів",
+                required: true %>
+            <small class="form-text">
+              Пароль повинен містити: мінімум 8 символів, велику і малу літери, цифру
+            </small>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :password_confirmation, "Підтвердження паролю" %>
+            <%= f.password_field :password_confirmation, 
+                class: "form-control", 
+                placeholder: "Повторіть пароль",
+                required: true %>
+          </div>
+
+          <div class="form-actions">
+            <%= f.submit "Зареєструватися", class: "btn btn-primary btn-large btn-block" %>
+          </div>
+        <% end %>
+
+        <div class="auth-footer">
+          <p>Вже маєте акаунт? <%= link_to "Увійти", login_path %></p>
+        </div>
+      </div>
+
+      <div class="auth-benefits">
+        <h2>Переваги реєстрації</h2>
+        <ul class="benefits-list">
+          <li>
+            <span class="benefit-icon">🛒</span>
+            <div>
+              <strong>Швидке оформлення замовлень</strong>
+              <p>Збережені адреси та контактні дані</p>
+            </div>
+          </li>
+          <li>
+            <span class="benefit-icon">📦</span>
+            <div>
+              <strong>Історія покупок</strong>
+              <p>Переглядайте всі свої замовлення в одному місці</p>
+            </div>
+          </li>
+          <li>
+            <span class="benefit-icon">⭐</span>
+            <div>
+              <strong>Відгуки про товари</strong>
+              <p>Діліться своїми враженнями</p>
+            </div>
+          </li>
+          <li>
+            <span class="benefit-icon">🎁</span>
+            <div>
+              <strong>Персональні пропозиції</strong>
+              <p>Отримуйте спеціальні знижки та акції</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

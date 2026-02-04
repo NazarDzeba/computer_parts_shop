@@ -1,0 +1,131 @@
+<% content_for :title, "Панель керування" %>
+
+<div class="admin-dashboard">
+  <h1>Панель керування</h1>
+
+  <div class="dashboard-stats">
+    <div class="stat-card">
+      <div class="stat-icon">📦</div>
+      <div class="stat-content">
+        <div class="stat-value"><%= @total_products %></div>
+        <div class="stat-label">Всього товарів</div>
+      </div>
+      <%= link_to "Переглянути", admin_products_path, class: "stat-link" %>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">🛍️</div>
+      <div class="stat-content">
+        <div class="stat-value"><%= @total_orders %></div>
+        <div class="stat-label">Всього замовлень</div>
+      </div>
+      <%= link_to "Переглянути", admin_orders_path, class: "stat-link" %>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <div class="stat-value"><%= @total_users %></div>
+        <div class="stat-label">Зареєстровано користувачів</div>
+      </div>
+      <%= link_to "Переглянути", admin_users_path, class: "stat-link" %>
+    </div>
+
+    <div class="stat-card highlight">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-content">
+        <div class="stat-value"><%= @pending_orders %></div>
+        <div class="stat-label">Очікують обробки</div>
+      </div>
+      <%= link_to "Переглянути", admin_orders_path(status: 'pending'), class: "stat-link" %>
+    </div>
+  </div>
+
+  <div class="dashboard-section">
+    <h2>Статистика за місяць</h2>
+    <div class="month-stats">
+      <div class="month-stat-item">
+        <div class="month-stat-label">Виручка за місяць</div>
+        <div class="month-stat-value">
+          <%= number_to_currency(@monthly_revenue, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+        </div>
+      </div>
+      <div class="month-stat-item">
+        <div class="month-stat-label">Замовлень за місяць</div>
+        <div class="month-stat-value"><%= @monthly_orders %></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2>Останні замовлення</h2>
+        <%= link_to "Всі замовлення →", admin_orders_path, class: "link-more" %>
+      </div>
+      
+      <% if @recent_orders.any? %>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Номер</th>
+                <th>Клієнт</th>
+                <th>Дата</th>
+                <th>Сума</th>
+                <th>Статус</th>
+                <th>Дії</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @recent_orders.each do |order| %>
+                <tr>
+                  <td><%= order.order_number %></td>
+                  <td><%= order.user.full_name %></td>
+                  <td><%= l(order.created_at, format: :short) %></td>
+                  <td><%= number_to_currency(order.grand_total, unit: "₴", format: "%n %u") %></td>
+                  <td>
+                    <span class="status-badge status-<%= order.status %>">
+                      <%= t("order_status.#{order.status}") %>
+                    </span>
+                  </td>
+                  <td>
+                    <%= link_to "Переглянути", admin_order_path(order), class: "btn-sm btn-secondary" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="no-data">Немає замовлень</p>
+      <% end %>
+    </div>
+
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2>Товари з низькими залишками</h2>
+        <%= link_to "Всі товари →", admin_products_path, class: "link-more" %>
+      </div>
+      
+      <% if @low_stock_products.any? %>
+        <div class="low-stock-list">
+          <% @low_stock_products.each do |product| %>
+            <div class="low-stock-item">
+              <div class="product-info">
+                <strong><%= product.name %></strong>
+                <span class="sku">SKU: <%= product.sku %></span>
+              </div>
+              <div class="stock-info">
+                <span class="stock-value warning">Залишок: <%= product.stock_quantity %> шт.</span>
+                <%= link_to "Редагувати", edit_admin_product_path(product), class: "btn-sm btn-secondary" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="no-data">Всі товари в наявності</p>
+      <% end %>
+    </div>
+  </div>
+</div>

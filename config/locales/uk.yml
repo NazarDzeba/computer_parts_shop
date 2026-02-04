@@ -1,0 +1,33 @@
+uk:
+  order_status:
+    pending: "Очікується"
+    confirmed: "Підтверджено"
+    processing: "Обробляється"
+    shipped: "Відправлено"
+    delivered: "Доставлено"
+    cancelled: "Скасовано"
+  
+  delivery_method:
+    courier: "Кур'єрська доставка"
+    post_office: "Нова Пошта (відділення)"
+    pickup_point: "Самовивіз з магазину"
+  
+  payment_method:
+    card: "Оплата карткою онлайн"
+    cash_on_delivery: "Оплата при отриманні"
+    online_banking: "Онлайн банкінг"
+  
+  time:
+    formats:
+      default: "%d.%m.%Y %H:%M"
+      short: "%d.%m.%Y"
+      long: "%d %B %Y, %H:%M"
+  
+  date:
+    formats:
+      default: "%d.%m.%Y"
+      short: "%d.%m"
+      long: "%d %B %Y"
+    
+    month_names: [~, Січень, Лютий, Березень, Квітень, Травень, Червень, Липень, Серпень, Вересень, Жовтень, Листопад, Грудень]
+    abbr_month_names: [~, Січ, Лют, Бер, Кві, Тра, Чер, Лип, Сер, Вер, Жов, Лис, Гру]

@@ -1,0 +1,183 @@
+<% content_for :title, "Оформлення замовлення" %>
+
+<div class="order-new-page">
+  <div class="container">
+    <h1>Оформлення замовлення</h1>
+
+    <div class="checkout-content">
+      <div class="checkout-main">
+        <%= form_with model: @order, url: orders_path, local: true, class: "checkout-form" do |f| %>
+          
+          <div class="checkout-section">
+            <h2>Інформація про доставку</h2>
+            
+            <div class="form-group">
+              <%= f.label :delivery_method, "Спосіб доставки" %>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <%= f.radio_button :delivery_method, 'courier', checked: true %>
+                  <div class="option-content">
+                    <strong>"Кур'єрська доставка"</strong>
+                    <p>Доставка за адресою протягом 1-3 робочих днів</p>
+                    <span class="option-price">+100 ₴</span>
+                  </div>
+                </label>
+
+                <label class="radio-option">
+                  <%= f.radio_button :delivery_method, 'post_office' %>
+                  <div class="option-content">
+                    <strong>Нова Пошта (відділення)</strong>
+                    <p>Самовивіз з відділення Нової Пошти</p>
+                    <span class="option-price">+80 ₴</span>
+                  </div>
+                </label>
+
+                <label class="radio-option">
+                  <%= f.radio_button :delivery_method, 'pickup_point' %>
+                  <div class="option-content">
+                    <strong>Самовивіз з магазину</strong>
+                    <p>м. Івано-Франківськ, вул. Незалежності, 1</p>
+                    <span class="option-price">Безкоштовно</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="delivery-address-fields">
+              <%= f.fields_for :delivery_address do |address_fields| %>
+                <div class="form-row">
+                  <div class="form-group">
+                    <%= address_fields.label :full_name, "Прізвище та ім'я" %>
+                    <%= address_fields.text_field :full_name, 
+                        class: "form-control", 
+                        value: current_user.full_name,
+                        required: true %>
+                  </div>
+
+                  <div class="form-group">
+                    <%= address_fields.label :phone, "Телефон" %>
+                    <%= address_fields.telephone_field :phone, 
+                        class: "form-control", 
+                        placeholder: "+380 XX XXX XX XX",
+                        value: current_user.phone_number,
+                        required: true %>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <%= address_fields.label :city, "Місто" %>
+                    <%= address_fields.text_field :city, class: "form-control", required: true %>
+                  </div>
+
+                  <div class="form-group">
+                    <%= address_fields.label :postal_code, "Поштовий індекс" %>
+                    <%= address_fields.text_field :postal_code, class: "form-control" %>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <%= address_fields.label :street, "Вулиця" %>
+                  <%= address_fields.text_field :street, class: "form-control", required: true %>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <%= address_fields.label :building, "Будинок" %>
+                    <%= address_fields.text_field :building, class: "form-control", required: true %>
+                  </div>
+
+                  <div class="form-group">
+                    <%= address_fields.label :apartment, "Квартира" %>
+                    <%= address_fields.text_field :apartment, class: "form-control" %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="checkout-section">
+            <h2>Спосіб оплати</h2>
+            
+            <div class="radio-group">
+              <label class="radio-option">
+                <%= f.radio_button :payment_method, 'cash_on_delivery', checked: true %>
+                <div class="option-content">
+                  <strong>Оплата при отриманні</strong>
+                  <p>"Готівкою або карткою кур'єру"/у відділенні</p>
+                </div>
+              </label>
+
+              <label class="radio-option">
+                <%= f.radio_button :payment_method, 'card' %>
+                <div class="option-content">
+                  <strong>Оплата карткою онлайн</strong>
+                  <p>Безпечна оплата через платіжну систему</p>
+                </div>
+              </label>
+
+              <label class="radio-option">
+                <%= f.radio_button :payment_method, 'online_banking' %>
+                <div class="option-content">
+                  <strong>Онлайн банкінг</strong>
+                  <p>Оплата через інтернет-банкінг</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <%= f.hidden_field :shipping_cost, value: 100 %>
+
+          <div class="form-actions">
+            <%= f.submit "Підтвердити замовлення", class: "btn btn-primary btn-large" %>
+            <%= link_to "Повернутися до кошика", cart_path, class: "btn btn-secondary" %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="checkout-sidebar">
+        <div class="order-summary">
+          <h3>Ваше замовлення</h3>
+
+          <div class="summary-items">
+            <% @cart_items.each do |cart_item| %>
+              <div class="summary-item">
+                <div class="item-image-small">
+                  <% if cart_item.product.images.attached? %>
+                    <%= image_tag cart_item.product.images.first, alt: cart_item.product.name %>
+                  <% end %>
+                </div>
+                <div class="item-info">
+                  <div class="item-name"><%= cart_item.product.name %></div>
+                  <div class="item-qty">Кількість: <%= cart_item.quantity %></div>
+                </div>
+                <div class="item-price">
+                  <%= number_to_currency(cart_item.subtotal, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="summary-totals">
+            <div class="summary-row">
+              <span>Вартість товарів:</span>
+              <span><%= number_to_currency(@subtotal, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %></span>
+            </div>
+
+            <div class="summary-row">
+              <span>Доставка:</span>
+              <span class="delivery-cost">100 ₴</span>
+            </div>
+
+            <div class="summary-row total">
+              <span>Загальна сума:</span>
+              <span class="total-amount">
+                <%= number_to_currency(@subtotal + 100, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

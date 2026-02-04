@@ -1,0 +1,170 @@
+<% content_for :title, "Замовлення #{@order.order_number}" %>
+
+<div class="admin-order-show">
+  <div class="page-header">
+    <h1>Замовлення <%= @order.order_number %></h1>
+    <%= link_to "← Назад до списку", admin_orders_path, class: "btn-back" %>
+  </div>
+
+  <div class="order-admin-content">
+    <div class="order-admin-main">
+      <div class="info-card">
+        <div class="card-header">
+          <h3>Інформація про замовлення</h3>
+          <span class="status-badge status-<%= @order.status %> large">
+            <%= t("order_status.#{@order.status}") %>
+          </span>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Дата створення:</span>
+            <span class="value"><%= l(@order.created_at, format: :long) %></span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Спосіб оплати:</span>
+            <span class="value"><%= t("payment_method.#{@order.payment_method}") %></span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Спосіб доставки:</span>
+            <span class="value"><%= t("delivery_method.#{@order.delivery_method}") %></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Інформація про клієнта</h3>
+        <div class="customer-info">
+          <div class="customer-main">
+            <strong><%= @order.user.full_name %></strong>
+            <p>Email: <%= @order.user.email %></p>
+            <% if @order.user.phone_number.present? %>
+              <p>Телефон: <%= @order.user.phone_number %></p>
+            <% end %>
+            <%= link_to "Переглянути профіль", admin_user_path(@order.user), class: "btn btn-sm btn-secondary" %>
+          </div>
+        </div>
+
+        <% if @order.delivery_address.present? %>
+          <h4>Адреса доставки</h4>
+          <div class="delivery-address-display">
+            <p><strong><%= @order.delivery_address['full_name'] %></strong></p>
+            <p><%= @order.delivery_address['phone'] %></p>
+            <p>
+              <%= @order.delivery_address['postal_code'] %>, 
+              <%= @order.delivery_address['city'] %>
+            </p>
+            <p>
+              <%= @order.delivery_address['street'] %>, 
+              буд. <%= @order.delivery_address['building'] %>
+              <% if @order.delivery_address['apartment'].present? %>
+                , кв. <%= @order.delivery_address['apartment'] %>
+              <% end %>
+            </p>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="info-card">
+        <h3>Склад замовлення</h3>
+        <div class="order-items-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Товар</th>
+                <th>Артикул</th>
+                <th>Ціна</th>
+                <th>Кількість</th>
+                <th>Сума</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @order_items.each do |item| %>
+                <tr>
+                  <td>
+                    <div class="item-cell">
+                      <% if item.product.images.attached? %>
+                        <%= image_tag item.product.images.first, class: "item-image-tiny" %>
+                      <% end %>
+                      <div>
+                        <strong><%= item.snapshot_name %></strong>
+                        <% if item.product %>
+                          <br><small><%= link_to "Переглянути товар", admin_product_path(item.product) %></small>
+                        <% end %>
+                      </div>
+                    </div>
+                  </td>
+                  <td><%= item.product&.sku || "—" %></td>
+                  <td><%= number_to_currency(item.unit_price, unit: "₴", format: "%n %u") %></td>
+                  <td><%= item.quantity %> шт.</td>
+                  <td><%= number_to_currency(item.subtotal, unit: "₴", format: "%n %u") %></td>
+                </tr>
+              <% end %>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" class="text-right"><strong>Вартість товарів:</strong></td>
+                <td><strong><%= number_to_currency(@order.subtotal, unit: "₴", format: "%n %u") %></strong></td>
+              </tr>
+              <tr>
+                <td colspan="4" class="text-right">Доставка:</td>
+                <td><%= number_to_currency(@order.shipping_cost, unit: "₴", format: "%n %u") %></td>
+              </tr>
+              <% if @order.discount_amount > 0 %>
+                <tr>
+                  <td colspan="4" class="text-right">Знижка:</td>
+                  <td class="discount">-<%= number_to_currency(@order.discount_amount, unit: "₴", format: "%n %u") %></td>
+                </tr>
+              <% end %>
+              <tr class="total-row">
+                <td colspan="4" class="text-right"><strong>До сплати:</strong></td>
+                <td><strong><%= number_to_currency(@order.grand_total, unit: "₴", format: "%n %u") %></strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-admin-sidebar">
+      <div class="action-card">
+        <h3>Управління статусом</h3>
+        
+        <%= form_with model: [:admin, @order], url: admin_order_path(@order), method: :patch, local: true do |f| %>
+          <div class="form-group">
+            <%= f.label :status, "Змінити статус на:" %>
+            <%= f.select :status, 
+                Order.statuses.keys.map { |s| [t("order_status.#{s}"), s] },
+                {},
+                { class: "form-control" } %>
+          </div>
+
+          <%= f.submit "Оновити статус", class: "btn btn-primary btn-block" %>
+        <% end %>
+
+        <div class="status-info">
+          <h4>Поточний статус:</h4>
+          <p class="current-status">
+            <span class="status-badge status-<%= @order.status %> large">
+              <%= t("order_status.#{@order.status}") %>
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="info-card-small">
+        <h4>Статистика</h4>
+        <ul class="stats-list">
+          <li>Товарів в замовленні: <strong><%= @order_items.sum(:quantity) %></strong></li>
+          <li>Унікальних товарів: <strong><%= @order_items.count %></strong></li>
+          <li>
+            Оновлено: 
+            <strong><%= l(@order.updated_at, format: :short) %></strong>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

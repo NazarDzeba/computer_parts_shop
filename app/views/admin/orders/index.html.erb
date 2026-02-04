@@ -1,0 +1,79 @@
+<% content_for :title, "Управління замовленнями" %>
+
+<div class="admin-orders-page">
+  <div class="page-header">
+    <h1>Управління замовленнями</h1>
+  </div>
+
+  <div class="filters-toolbar">
+    <%= form_with url: admin_orders_path, method: :get, local: true, class: "filters-form-inline" do |f| %>
+      <%= f.text_field :search, 
+          placeholder: "Пошук за номером...", 
+          value: params[:search],
+          class: "search-input" %>
+      
+      <%= f.select :status, 
+          options_for_select([["Всі статуси", ""]] + Order.statuses.keys.map { |s| [t("order_status.#{s}"), s] }, params[:status]),
+          {}, 
+          class: "filter-select" %>
+      
+      <%= f.submit "Застосувати", class: "btn btn-secondary" %>
+      <% if params[:search].present? || params[:status].present? %>
+        <%= link_to "Скинути", admin_orders_path, class: "btn-reset" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @orders.any? %>
+    <div class="data-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Номер замовлення</th>
+            <th>Клієнт</th>
+            <th>Дата</th>
+            <th>Сума</th>
+            <th>Оплата</th>
+            <th>Доставка</th>
+            <th>Статус</th>
+            <th>Дії</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @orders.each do |order| %>
+            <tr>
+              <td>
+                <%= link_to order.order_number, admin_order_path(order), class: "order-link" %>
+              </td>
+              <td>
+                <%= link_to order.user.full_name, admin_user_path(order.user) %>
+                <br>
+                <small><%= order.user.email %></small>
+              </td>
+              <td><%= l(order.created_at, format: :short) %></td>
+              <td><%= number_to_currency(order.grand_total, unit: "₴", format: "%n %u") %></td>
+              <td><%= t("payment_method.#{order.payment_method}") %></td>
+              <td><%= t("delivery_method.#{order.delivery_method}") %></td>
+              <td>
+                <span class="status-badge status-<%= order.status %>">
+                  <%= t("order_status.#{order.status}") %>
+                </span>
+              </td>
+              <td class="actions-cell">
+                <%= link_to "👁️", admin_order_path(order), class: "btn-icon", title: "Переглянути" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-wrapper">
+      <%= paginate @orders %>
+    </div>
+  <% else %>
+    <div class="no-data">
+      <p>Замовлення не знайдені</p>
+    </div>
+  <% end %>
+</div>

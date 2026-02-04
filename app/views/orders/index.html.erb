@@ -1,0 +1,84 @@
+<% content_for :title, "Мої замовлення" %>
+
+<div class="orders-page">
+  <div class="container">
+    <h1>Мої замовлення</h1>
+
+    <% if @orders.any? %>
+      <div class="orders-list">
+        <% @orders.each do |order| %>
+          <div class="order-card">
+            <div class="order-header">
+              <div class="order-number">
+                <strong>Замовлення <%= order.order_number %></strong>
+              </div>
+              <div class="order-date">
+                <%= l(order.created_at, format: :long) %>
+              </div>
+              <div class="order-status">
+                <span class="status-badge status-<%= order.status %>">
+                  <%= t("order_status.#{order.status}") %>
+                </span>
+              </div>
+            </div>
+
+            <div class="order-body">
+              <div class="order-items-preview">
+                <% order.order_items.limit(3).each do |item| %>
+                  <div class="item-preview">
+                    <% if item.product.images.attached? %>
+                      <%= image_tag item.product.images.first, alt: item.product.name, class: "item-image-tiny" %>
+                    <% end %>
+                    <span class="item-name"><%= item.snapshot_name %></span>
+                    <span class="item-qty">× <%= item.quantity %></span>
+                  </div>
+                <% end %>
+                <% if order.order_items.count > 3 %>
+                  <div class="more-items">
+                    + ще <%= order.order_items.count - 3 %> товарів
+                  </div>
+                <% end %>
+              </div>
+
+              <div class="order-details-summary">
+                <div class="detail-row">
+                  <span>Спосіб доставки:</span>
+                  <span><%= t("delivery_method.#{order.delivery_method}") %></span>
+                </div>
+                <div class="detail-row">
+                  <span>Спосіб оплати:</span>
+                  <span><%= t("payment_method.#{order.payment_method}") %></span>
+                </div>
+                <div class="detail-row total">
+                  <span>Загальна сума:</span>
+                  <span class="amount">
+                    <%= number_to_currency(order.grand_total, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="order-footer">
+              <%= link_to "Детальніше", order_path(order), class: "btn btn-secondary btn-sm" %>
+              
+              <% if order.pending? || order.confirmed? %>
+                <%= button_to "Скасувати замовлення", 
+                    cancel_order_path(order), 
+                    method: :patch,
+                    data: { confirm: "Ви впевнені, що хочете скасувати замовлення?", turbo: false },
+                    class: "btn btn-danger btn-sm" %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="no-orders">
+        <div class="no-orders-icon">📦</div>
+        <h2>У вас поки немає замовлень</h2>
+        <p>Оформіть своє перше замовлення прямо зараз!</p>
+        <%= link_to "Перейти до каталогу", products_path, class: "btn btn-primary btn-large" %>
+      </div>
+    <% end %>
+  </div>
+</div>

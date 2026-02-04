@@ -1,0 +1,10 @@
+<% content_for :title, "Нова категорія" %>
+
+<div class="admin-form-page">
+  <div class="page-header">
+    <h1>Додати нову категорію</h1>
+    <%= link_to "← Назад до списку", admin_categories_path, class: "btn-back" %>
+  </div>
+
+  <%= render 'form', category: @category %>
+</div>

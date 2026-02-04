@@ -1,0 +1,70 @@
+<% content_for :title, @product.name %>
+
+<div class="admin-product-show">
+  <div class="page-header">
+    <h1><%= @product.name %></h1>
+    <div class="header-actions">
+      <%= link_to "Редагувати", edit_admin_product_path(@product), class: "btn btn-primary" %>
+      <%= link_to "← Назад до списку", admin_products_path, class: "btn-back" %>
+    </div>
+  </div>
+
+  <div class="product-details-admin">
+    <div class="details-section">
+      <h3>Основна інформація</h3>
+      <dl class="details-list">
+        <dt>SKU:</dt>
+        <dd><%= @product.sku %></dd>
+
+        <dt>Виробник:</dt>
+        <dd><%= @product.manufacturer %></dd>
+
+        <dt>Категорія:</dt>
+        <dd><%= @product.category.name %></dd>
+
+        <dt>Ціна:</dt>
+        <dd><%= number_to_currency(@product.price, unit: "₴", format: "%n %u") %></dd>
+
+        <dt>Кількість на складі:</dt>
+        <dd><%= @product.stock_quantity %> шт.</dd>
+
+        <dt>Статус:</dt>
+        <dd>
+          <span class="status-badge status-<%= @product.status %>">
+            <%= @product.status.humanize %>
+          </span>
+        </dd>
+      </dl>
+    </div>
+
+    <% if @product.images.attached? %>
+      <div class="details-section">
+        <h3>Зображення</h3>
+        <div class="images-grid">
+          <% @product.images.each do |image| %>
+            <%= image_tag image, class: "product-image-admin" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="details-section">
+      <h3>Опис</h3>
+      <p><%= simple_format(@product.description) %></p>
+    </div>
+
+    <% if @product.specifications.present? %>
+      <div class="details-section">
+        <h3>Технічні характеристики</h3>
+        <table class="specs-table">
+          <% @product.specifications.each do |key, value| %>
+            <tr>
+              <td><strong><%= key %>:</strong></td>
+              <td><%= value %></td>
+            </tr>
+          <% end %>
+        </table>
+      </div>
+    <% end %>
+  </div>
+</div>

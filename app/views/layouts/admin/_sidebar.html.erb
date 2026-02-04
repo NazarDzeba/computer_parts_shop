@@ -1,0 +1,28 @@
+<aside class="admin-sidebar">
+  <nav class="admin-nav">
+    <%= link_to admin_root_path, class: "admin-nav-link #{'active' if current_page?(admin_root_path)}" do %>
+      <span class="icon">📊</span>
+      <span>Панель керування</span>
+    <% end %>
+    
+    <%= link_to admin_products_path, class: "admin-nav-link #{'active' if controller_name == 'products' && params[:controller].include?('admin')}" do %>
+      <span class="icon">📦</span>
+      <span>Товари</span>
+    <% end %>
+    
+    <%= link_to admin_categories_path, class: "admin-nav-link #{'active' if controller_name == 'categories' && params[:controller].include?('admin')}" do %>
+      <span class="icon">📁</span>
+      <span>Категорії</span>
+    <% end %>
+    
+    <%= link_to admin_orders_path, class: "admin-nav-link #{'active' if controller_name == 'orders' && params[:controller].include?('admin')}" do %>
+      <span class="icon">🛍️</span>
+      <span>Замовлення</span>
+    <% end %>
+    
+    <%= link_to admin_users_path, class: "admin-nav-link #{'active' if controller_name == 'users' && params[:controller].include?('admin')}" do %>
+      <span class="icon">👥</span>
+      <span>Користувачі</span>
+    <% end %>
+  </nav>
+</aside>

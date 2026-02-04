@@ -1,0 +1,130 @@
+<% content_for :title, "Кошик покупок" %>
+
+<div class="cart-page">
+  <div class="container">
+    <h1>Кошик покупок</h1>
+
+    <% if @cart_items.any? %>
+      <div class="cart-content">
+        <div class="cart-items">
+          <% @cart_items.each do |cart_item| %>
+            <div class="cart-item">
+              <div class="item-image">
+                <%= link_to product_path(cart_item.product) do %>
+                  <% if cart_item.product.images.attached? %>
+                    <%= image_tag cart_item.product.images.first, alt: cart_item.product.name %>
+                  <% else %>
+                    <div class="image-placeholder">Без фото</div>
+                  <% end %>
+                <% end %>
+              </div>
+
+              <div class="item-details">
+                <h3 class="item-name">
+                  <%= link_to cart_item.product.name, product_path(cart_item.product) %>
+                </h3>
+                <div class="item-meta">
+                  <span class="item-sku">Артикул: <%= cart_item.product.sku %></span>
+                  <span class="item-manufacturer"><%= cart_item.product.manufacturer %></span>
+                </div>
+                <div class="item-availability">
+                  <% if cart_item.product.in_stock? %>
+                    <span class="in-stock">✓ В наявності</span>
+                  <% else %>
+                    <span class="out-of-stock">✗ Немає в наявності</span>
+                  <% end %>
+                </div>
+              </div>
+
+              <div class="item-price">
+                <span class="price-label">Ціна:</span>
+                <span class="price-value">
+                  <%= number_to_currency(cart_item.product.price, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+                </span>
+              </div>
+
+              <div class="item-quantity">
+                <%= form_with url: update_item_in_cart_path(product_id: cart_item.product.id), 
+                    method: :patch, 
+                    class: "quantity-form",
+                    data: { turbo: false } do |f| %>
+                  <button type="button" class="qty-btn qty-minus" data-action="decrease">−</button>
+                  <%= f.number_field :quantity, 
+                      value: cart_item.quantity, 
+                      min: 1, 
+                      max: cart_item.product.stock_quantity,
+                      class: "qty-input" %>
+                  <button type="button" class="qty-btn qty-plus" data-action="increase">+</button>
+                  <%= f.submit "Оновити", class: "btn-update-qty" %>
+                <% end %>
+              </div>
+
+              <div class="item-subtotal">
+                <span class="subtotal-label">Сума:</span>
+                <span class="subtotal-value">
+                  <%= number_to_currency(cart_item.subtotal, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+                </span>
+              </div>
+
+              <div class="item-actions">
+                <%= button_to remove_item_from_cart_path(product_id: cart_item.product.id), 
+                    method: :delete,
+                    data: { confirm: "Видалити товар з кошика?", turbo: false },
+                    class: "btn-remove" do %>
+                  <span>🗑️</span> Видалити
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="cart-summary">
+          <div class="summary-card">
+            <h3>Разом</h3>
+            
+            <div class="summary-row">
+              <span>Товарів:</span>
+              <span><%= @cart_items.sum(:quantity) %> шт.</span>
+            </div>
+
+            <div class="summary-row">
+              <span>Проміжна сума:</span>
+              <span><%= number_to_currency(@subtotal, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %></span>
+            </div>
+
+            <div class="summary-row total">
+              <span>До сплати:</span>
+              <span class="total-amount">
+                <%= number_to_currency(@subtotal, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+              </span>
+            </div>
+
+            <div class="summary-actions">
+              <%= link_to "Оформити замовлення", new_order_path, class: "btn btn-primary btn-large btn-block" %>
+              <%= link_to "Продовжити покупки", products_path, class: "btn btn-secondary btn-block" %>
+            </div>
+
+            <div class="summary-note">
+              <small>* Вартість доставки буде розрахована при оформленні замовлення</small>
+            </div>
+          </div>
+
+          <div class="cart-actions-additional">
+            <%= button_to "Очистити кошик", 
+                clear_cart_path, 
+                method: :delete,
+                data: { confirm: "Видалити всі товари з кошика?", turbo: false },
+                class: "btn-clear-cart" %>
+          </div>
+        </div>
+      </div>
+    <% else %>
+      <div class="empty-cart">
+        <div class="empty-cart-icon">🛒</div>
+        <h2>Ваш кошик порожній</h2>
+        <p>Додайте товари до кошика, щоб продовжити покупки</p>
+        <%= link_to "Перейти до каталогу", products_path, class: "btn btn-primary btn-large" %>
+      </div>
+    <% end %>
+  </div>
+</div>

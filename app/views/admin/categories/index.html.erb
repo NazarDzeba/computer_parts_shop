@@ -1,0 +1,54 @@
+<% content_for :title, "Управління категоріями" %>
+
+<div class="admin-categories-page">
+  <div class="page-header">
+    <h1>Управління категоріями</h1>
+    <%= link_to "Додати категорію", new_admin_category_path, class: "btn btn-primary" %>
+  </div>
+
+  <% if @categories.any? %>
+    <div class="data-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Назва</th>
+            <th>Батьківська категорія</th>
+            <th>Позиція</th>
+            <th>Кількість товарів</th>
+            <th>Підкатегорії</th>
+            <th>Дії</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @categories.each do |category| %>
+            <tr class="<%= 'category-parent' unless category.parent_id %>">
+              <td>
+                <%= link_to category.name, admin_category_path(category), class: "category-link" %>
+              </td>
+              <td>
+                <%= category.parent&.name || "—" %>
+              </td>
+              <td><%= category.position || "—" %></td>
+              <td><%= category.products.count %></td>
+              <td><%= category.subcategories.count %></td>
+              <td class="actions-cell">
+                <%= link_to "👁️", admin_category_path(category), class: "btn-icon", title: "Переглянути" %>
+                <%= link_to "✏️", edit_admin_category_path(category), class: "btn-icon", title: "Редагувати" %>
+                <%= button_to "🗑️", admin_category_path(category), 
+                    method: :delete, 
+                    data: { confirm: "Ви впевнені?" },
+                    class: "btn-icon btn-danger",
+                    title: "Видалити" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="no-data">
+      <p>Категорії не створені</p>
+      <%= link_to "Додати першу категорію", new_admin_category_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

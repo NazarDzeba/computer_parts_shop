@@ -1,0 +1,183 @@
+<% content_for :title, "Замовлення #{@order.order_number}" %>
+
+<div class="order-show-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>Замовлення <%= @order.order_number %></h1>
+      <%= link_to "← Повернутися до списку", orders_path, class: "btn-back" %>
+    </div>
+
+    <div class="order-details-page">
+      <div class="order-main-info">
+        <div class="info-card">
+          <h2>Статус замовлення</h2>
+          <div class="status-timeline">
+            <div class="status-step <%= 'active' if @order.pending? || @order.confirmed? || @order.processing? || @order.shipped? || @order.delivered? %>">
+              <div class="step-icon">📝</div>
+              <div class="step-label">Очікується</div>
+            </div>
+            <div class="status-step <%= 'active' if @order.confirmed? || @order.processing? || @order.shipped? || @order.delivered? %>">
+              <div class="step-icon">✅</div>
+              <div class="step-label">Підтверджено</div>
+            </div>
+            <div class="status-step <%= 'active' if @order.processing? || @order.shipped? || @order.delivered? %>">
+              <div class="step-icon">📦</div>
+              <div class="step-label">Обробляється</div>
+            </div>
+            <div class="status-step <%= 'active' if @order.shipped? || @order.delivered? %>">
+              <div class="step-icon">🚚</div>
+              <div class="step-label">Відправлено</div>
+            </div>
+            <div class="status-step <%= 'active' if @order.delivered? %>">
+              <div class="step-icon">✓</div>
+              <div class="step-label">Доставлено</div>
+            </div>
+          </div>
+          
+          <% if @order.cancelled? %>
+            <div class="status-cancelled">
+              <strong>❌ Замовлення скасовано</strong>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="info-card">
+          <h2>Інформація про доставку</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Спосіб доставки:</span>
+              <span class="value"><%= t("delivery_method.#{@order.delivery_method}") %></span>
+            </div>
+            
+            <% if @order.delivery_address.present? %>
+              <div class="info-item full-width">
+                <span class="label">Адреса доставки:</span>
+                <div class="value address">
+                  <div><%= @order.delivery_address['full_name'] %></div>
+                  <div><%= @order.delivery_address['phone'] %></div>
+                  <div>
+                    <%= @order.delivery_address['postal_code'] %>, 
+                    <%= @order.delivery_address['city'] %>
+                  </div>
+                  <div>
+                    <%= @order.delivery_address['street'] %>, 
+                    буд. <%= @order.delivery_address['building'] %>
+                    <% if @order.delivery_address['apartment'].present? %>
+                      , кв. <%= @order.delivery_address['apartment'] %>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h2>Інформація про оплату</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Спосіб оплати:</span>
+              <span class="value"><%= t("payment_method.#{@order.payment_method}") %></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h2>Склад замовлення</h2>
+          <div class="order-items-detailed">
+            <% @order.order_items.each do |item| %>
+              <div class="order-item-detailed">
+                <div class="item-image">
+                  <% if item.product.images.attached? %>
+                    <%= image_tag item.product.images.first, alt: item.snapshot_name %>
+                  <% else %>
+                    <div class="image-placeholder">Без фото</div>
+                  <% end %>
+                </div>
+                
+                <div class="item-info">
+                  <h4><%= item.snapshot_name %></h4>
+                  <div class="item-specs">
+                    <% if item.snapshot_specifications.present? %>
+                      <% item.snapshot_specifications.first(3).each do |key, value| %>
+                        <span class="spec"><%= key %>: <%= value %></span>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+
+                <div class="item-quantity">
+                  Кількість: <%= item.quantity %> шт.
+                </div>
+
+                <div class="item-price">
+                  <%= number_to_currency(item.unit_price, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+                </div>
+
+                <div class="item-subtotal">
+                  <%= number_to_currency(item.subtotal, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-sidebar">
+        <div class="summary-card">
+          <h3>Підсумок замовлення</h3>
+          
+          <div class="summary-details">
+            <div class="summary-row">
+              <span>Дата замовлення:</span>
+              <span><%= l(@order.created_at, format: :long) %></span>
+            </div>
+
+            <div class="summary-row">
+              <span>Вартість товарів:</span>
+              <span><%= number_to_currency(@order.subtotal, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %></span>
+            </div>
+
+            <div class="summary-row">
+              <span>Доставка:</span>
+              <span><%= number_to_currency(@order.shipping_cost, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %></span>
+            </div>
+
+            <% if @order.discount_amount > 0 %>
+              <div class="summary-row discount">
+                <span>Знижка:</span>
+                <span>-<%= number_to_currency(@order.discount_amount, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %></span>
+              </div>
+            <% end %>
+
+            <div class="summary-row total">
+              <span>До сплати:</span>
+              <span class="total-amount">
+                <%= number_to_currency(@order.grand_total, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+              </span>
+            </div>
+          </div>
+
+          <% if @order.pending? || @order.confirmed? %>
+            <div class="order-actions">
+              <%= button_to "Скасувати замовлення", 
+                  cancel_order_path(@order), 
+                  method: :patch,
+                  data: { confirm: "Ви впевнені, що хочете скасувати замовлення?", turbo: false },
+                  class: "btn btn-danger btn-block" %>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="help-card">
+          <h3>Потрібна допомога?</h3>
+          <p>Зв'яжіться з нами:</p>
+          <div class="contact-info">
+            <p>📞 +380 (50) 123-45-67</p>
+            <p>📧 support@computershop.ua</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

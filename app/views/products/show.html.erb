@@ -1,0 +1,204 @@
+<% content_for :title, @product.name %>
+
+<div class="product-page">
+  <div class="container">
+    <div class="breadcrumbs">
+      <%= link_to "Головна", root_path %>
+      <span class="separator">›</span>
+      <%= link_to "Каталог", products_path %>
+      <span class="separator">›</span>
+      <%= link_to @product.category.name, category_path(@product.category) %>
+      <span class="separator">›</span>
+      <span class="current"><%= @product.name %></span>
+    </div>
+
+    <div class="product-details">
+      <div class="product-gallery">
+        <% if @product.images.attached? %>
+          <div class="main-image">
+            <%= image_tag @product.images.first, alt: @product.name, class: "product-main-image" %>
+          </div>
+          
+          <% if @product.images.count > 1 %>
+            <div class="thumbnails">
+              <% @product.images.each_with_index do |image, index| %>
+                <%= image_tag image, alt: "#{@product.name} - фото #{index + 1}", class: "thumbnail" %>
+              <% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="no-image-placeholder">
+            <span>Фото відсутнє</span>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="product-info-section">
+        <h1 class="product-title"><%= @product.name %></h1>
+
+        <div class="product-meta">
+          <div class="product-sku">Артикул: <%= @product.sku %></div>
+          <div class="product-manufacturer">Виробник: <%= @product.manufacturer %></div>
+          
+          <% if @reviews_count > 0 %>
+            <div class="product-rating-detailed">
+              <span class="stars large">
+                <% @average_rating.round.times do %>★<% end %>
+                <% (5 - @average_rating.round).times do %>☆<% end %>
+              </span>
+              <span class="rating-value"><%= @average_rating %></span>
+              <span class="reviews-count">(<%= @reviews_count %> відгуків)</span>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="product-price-section">
+          <div class="price">
+            <%= number_to_currency(@product.price, unit: "₴", separator: ",", delimiter: " ", format: "%n %u") %>
+          </div>
+          
+          <div class="availability">
+            <% if @product.in_stock? %>
+              <span class="in-stock">✓ В наявності (<%= @product.stock_quantity %> шт.)</span>
+            <% else %>
+              <span class="out-of-stock">✗ Немає в наявності</span>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="product-actions-section">
+          <% if @product.in_stock? %>
+            <% if logged_in? %>
+              <%= form_with url: add_item_to_cart_path(product_id: @product.id), 
+                  method: :post, 
+                  class: "add-to-cart-form",
+                  data: { turbo: false } do |f| %>
+                <div class="quantity-selector">
+                  <label>Кількість:</label>
+                  <%= number_field_tag :quantity, 1, min: 1, max: @product.stock_quantity, class: "quantity-input" %>
+                </div>
+                <%= f.submit "Додати в кошик", class: "btn btn-primary btn-large" %>
+              <% end %>
+            <% else %>
+              <div class="login-prompt">
+                <p>Для здійснення покупки необхідно увійти в систему</p>
+                <%= link_to "Увійти", login_path, class: "btn btn-primary" %>
+                <%= link_to "Зареєструватися", signup_path, class: "btn btn-secondary" %>
+              </div>
+            <% end %>
+          <% else %>
+            <button class="btn btn-disabled btn-large" disabled>Немає в наявності</button>
+          <% end %>
+        </div>
+
+        <div class="product-description">
+          <h2>Опис товару</h2>
+          <p><%= simple_format(@product.description) %></p>
+        </div>
+
+        <% if @product.specifications.present? %>
+          <div class="product-specifications">
+            <h2>Технічні характеристики</h2>
+            <table class="specs-table">
+              <% @product.specifications.each do |key, value| %>
+                <tr>
+                  <td class="spec-name"><%= key.humanize %></td>
+                  <td class="spec-value"><%= value %></td>
+                </tr>
+              <% end %>
+            </table>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="reviews-section">
+      <h2>Відгуки покупців</h2>
+
+      <% if logged_in? %>
+        <% if @product.reviews.exists?(user: current_user) %>
+          <div class="user-review-exists">
+            <p>Ви вже залишили відгук про цей товар</p>
+          </div>
+        <% else %>
+          <div class="add-review-form">
+            <h3>Залишити відгук</h3>
+            <%= form_with model: [@product, Review.new], local: true do |f| %>
+              <div class="form-group">
+                <%= f.label :rating, "Оцінка" %>
+                <div class="rating-input">
+                  <% (1..5).each do |i| %>
+                    <%= f.radio_button :rating, i, id: "rating_#{i}" %>
+                    <%= f.label "rating_#{i}", "★" * i, class: "rating-label" %>
+                  <% end %>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <%= f.label :comment, "Коментар" %>
+                <%= f.text_area :comment, rows: 4, class: "form-control", placeholder: "Поділіться своїми враженнями про товар..." %>
+              </div>
+
+              <%= f.submit "Опублікувати відгук", class: "btn btn-primary" %>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="login-to-review">
+          <p><%= link_to "Увійдіть", login_path %>, щоб залишити відгук</p>
+        </div>
+      <% end %>
+
+      <div class="reviews-list">
+        <% if @reviews.any? %>
+          <% @reviews.each do |review| %>
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-author">
+                  <strong><%= review.user.full_name %></strong>
+                  <span class="review-date"><%= l(review.created_at, format: :long) %></span>
+                </div>
+                <div class="review-rating">
+                  <span class="stars">
+                    <% review.rating.times do %>★<% end %>
+                    <% (5 - review.rating).times do %>☆<% end %>
+                  </span>
+                </div>
+              </div>
+              
+              <% if review.comment.present? %>
+                <div class="review-comment">
+                  <%= simple_format(review.comment) %>
+                </div>
+              <% end %>
+
+              <% if logged_in? && (current_user == review.user || current_user.admin?) %>
+                <div class="review-actions">
+                  <%= button_to "Видалити", product_review_path(@product, review), 
+                      method: :delete, 
+                      data: { confirm: "Ви впевнені?" }, 
+                      class: "btn-delete-review" %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+
+          <div class="pagination-wrapper">
+            <%= paginate @reviews, param_name: :page %>
+          </div>
+        <% else %>
+          <p class="no-reviews">Відгуків поки що немає. Будьте першим!</p>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @related_products.any? %>
+      <div class="related-products-section">
+        <h2>Схожі товари</h2>
+        <div class="products-grid">
+          <%= render partial: 'products/product_card', collection: @related_products, as: :product %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

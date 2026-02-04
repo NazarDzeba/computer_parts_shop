@@ -1,0 +1,119 @@
+<%= form_with model: [:admin, product], local: true, class: "admin-form" do |f| %>
+  <% if product.errors.any? %>
+    <div class="form-errors">
+      <h3><%= pluralize(product.errors.count, "помилка", "помилки", "помилок") %>:</h3>
+      <ul>
+        <% product.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-section">
+    <h3>Основна інформація</h3>
+
+    <div class="form-group">
+      <%= f.label :name, "Назва товару" %>
+      <%= f.text_field :name, class: "form-control", required: true %>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :sku, "Артикул (SKU)" %>
+        <%= f.text_field :sku, class: "form-control", required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :manufacturer, "Виробник" %>
+        <%= f.text_field :manufacturer, class: "form-control", required: true %>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :description, "Опис товару" %>
+      <%= f.text_area :description, rows: 6, class: "form-control", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :category_id, "Категорія" %>
+      <%= f.collection_select :category_id, 
+          Category.all.order(:name), 
+          :id, :name, 
+          { prompt: "Оберіть категорію" }, 
+          { class: "form-control", required: true } %>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Ціна та наявність</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :price, "Ціна (грн)" %>
+        <%= f.number_field :price, 
+            step: 0.01, 
+            min: 0, 
+            class: "form-control", 
+            required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :stock_quantity, "Кількість на складі" %>
+        <%= f.number_field :stock_quantity, 
+            min: 0, 
+            class: "form-control", 
+            required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :status, "Статус" %>
+        <%= f.select :status, 
+            Product.statuses.keys.map { |s| [s.humanize, s] }, 
+            {}, 
+            { class: "form-control" } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Технічні характеристики</h3>
+    <p class="form-help">Введіть характеристики у форматі JSON, наприклад: {"Сокет": "AM4", "Ядра": "8", "Частота": "3.6 GHz"}</p>
+    
+    <div class="form-group">
+      <%= f.label :specifications, "Характеристики (JSON)" %>
+      <%= f.text_area :specifications, 
+          rows: 8, 
+          class: "form-control font-mono",
+          value: product.specifications.present? ? JSON.pretty_generate(product.specifications) : "" %>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Зображення</h3>
+    
+    <% if product.images.attached? %>
+      <div class="current-images">
+        <p>Поточні зображення:</p>
+        <div class="images-grid">
+          <% product.images.each do |image| %>
+            <div class="image-preview">
+              <%= image_tag image, class: "preview-image" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="form-group">
+      <%= f.label :images, "Завантажити нові зображення" %>
+      <%= f.file_field :images, multiple: true, accept: "image/*", class: "form-control-file" %>
+      <small class="form-text">Можна обрати декілька файлів. Формати: JPG, PNG, WebP</small>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit product.new_record? ? "Створити товар" : "Зберегти зміни", class: "btn btn-primary btn-large" %>
+    <%= link_to "Скасувати", admin_products_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>

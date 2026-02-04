@@ -1,0 +1,98 @@
+<% content_for :title, "Управління товарами" %>
+
+<div class="admin-products-page">
+  <div class="page-header">
+    <h1>Управління товарами</h1>
+    <%= link_to "Додати товар", new_admin_product_path, class: "btn btn-primary" %>
+  </div>
+
+  <div class="filters-toolbar">
+    <%= form_with url: admin_products_path, method: :get, local: true, class: "filters-form-inline" do |f| %>
+      <%= f.text_field :search, 
+          placeholder: "Пошук за назвою...", 
+          value: params[:search],
+          class: "search-input" %>
+      
+      <%= f.select :category_id, 
+          options_for_select([["Всі категорії", ""]] + Category.all.map { |c| [c.name, c.id] }, params[:category_id]),
+          {}, 
+          class: "filter-select" %>
+      
+      <%= f.select :status, 
+          options_for_select([["Всі статуси", ""]] + Product.statuses.keys.map { |s| [s.humanize, s] }, params[:status]),
+          {}, 
+          class: "filter-select" %>
+      
+      <%= f.submit "Застосувати", class: "btn btn-secondary" %>
+      <% if params[:search].present? || params[:category_id].present? || params[:status].present? %>
+        <%= link_to "Скинути", admin_products_path, class: "btn-reset" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @products.any? %>
+    <div class="data-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Фото</th>
+            <th>Назва</th>
+            <th>SKU</th>
+            <th>Категорія</th>
+            <th>Ціна</th>
+            <th>Залишок</th>
+            <th>Статус</th>
+            <th>Дії</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @products.each do |product| %>
+            <tr>
+              <td>
+                <% if product.images.attached? %>
+                  <%= image_tag product.images.first, class: "table-product-image", alt: product.name %>
+                <% else %>
+                  <div class="table-image-placeholder">—</div>
+                <% end %>
+              </td>
+              <td>
+                <%= link_to product.name, admin_product_path(product), class: "product-link" %>
+              </td>
+              <td><%= product.sku %></td>
+              <td><%= product.category.name %></td>
+              <td><%= number_to_currency(product.price, unit: "₴", format: "%n %u") %></td>
+              <td>
+                <span class="<%= 'text-warning' if product.stock_quantity < 5 %>">
+                  <%= product.stock_quantity %> шт.
+                </span>
+              </td>
+              <td>
+                <span class="status-badge status-<%= product.status %>">
+                  <%= product.status.humanize %>
+                </span>
+              </td>
+              <td class="actions-cell">
+                <%= link_to "👁️", admin_product_path(product), class: "btn-icon", title: "Переглянути" %>
+                <%= link_to "✏️", edit_admin_product_path(product), class: "btn-icon", title: "Редагувати" %>
+                <%= button_to "🗑️", admin_product_path(product), 
+                    method: :delete, 
+                    data: { confirm: "Ви впевнені?" },
+                    class: "btn-icon btn-danger",
+                    title: "Видалити" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-wrapper">
+      <%= paginate @products %>
+    </div>
+  <% else %>
+    <div class="no-data">
+      <p>Товари не знайдені</p>
+      <%= link_to "Додати перший товар", new_admin_product_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>
